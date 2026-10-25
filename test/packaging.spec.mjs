@@ -157,6 +157,24 @@ test('the README quotes the range it is describing, in full', () => {
   }
 })
 
+test('the advertised install spec names this version, and names it once', () => {
+  const readme = readFileSync(join(ROOT, 'README.md'), 'utf8')
+  // The repository install spec is the only channel this package has (the
+  // registry copy stops at 0.27.0 and the runtime refuses it), and no script runs
+  // at install time — so the ref that spec names IS the code a consumer gets. An
+  // unpinned spec re-points at every later push, and a spec pinned to the wrong
+  // tag installs an advisory this version does not contain. The version it names
+  // is therefore asserted against the manifest rather than trusted, and it is
+  // asserted as the only one: a second line quoting an older version is a reader
+  // installing that one.
+  const tagged = [...readme.matchAll(/github:argszero\/cordis-plugin-sandbox-grant-advisor#([^\s`)]+)/g)].map(match => match[1])
+  assert.ok(tagged.length >= 1, 'the README advertises no pinned `github:` spec, so a consumer cannot install this version reproducibly')
+  for (const ref of tagged) {
+    assert.equal(ref, `v${manifest.version}`, `the README advertises ${ref} while the manifest is ${manifest.version}`)
+  }
+  assert.ok(!/github:argszero\/cordis-plugin-sandbox-grant-advisor(?!\S*#)/.test(readme), 'the README still carries an unpinned `github:` spec beside the pinned one')
+})
+
 test('the tarball carries the entry, its modules, the bundle patch, and the type declarations', () => {
   const paths = packedPaths()
   for (const required of ['package.json', 'lib/index.js', 'lib/signature.js', 'lib/advice.js', 'lib/state.js', 'lib/mode.js', 'lib/types/index.d.ts', 'lib/types/signature.d.ts', 'lib/types/mode.d.ts', 'cordis.patch.yml', 'README.md', 'LICENSE']) {

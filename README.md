@@ -1571,7 +1571,7 @@ covering this family is posted there.
 ## Install
 
 ```sh
-dsh plugin --profile <name> add github:argszero/cordis-plugin-sandbox-grant-advisor
+dsh plugin --profile <name> add github:argszero/cordis-plugin-sandbox-grant-advisor#v0.27.3
 ```
 
 **The registry copy is `0.27.0`, and `dsh` 0.2.1-rc.3 refuses it before anything
@@ -1579,9 +1579,12 @@ loads**: every harness peer there ends at `<0.2.0`, and the install gate reads
 those ranges rather than the code, so it reports *"Plugin
 @argszero/cordis-plugin-sandbox-grant-advisor@0.27.0 is incompatible with dsh
 0.2.1-rc.3"* and installs nothing (measured 2026-10-24 and again 2026-10-25).
-The git spec above is `0.27.2`, which admits the `0.2.1` line. `npm install` on
-its own also never attaches the plugin to a profile — `dsh plugin add` is what
-writes the row that makes it load.
+The git spec above names the tag `v0.27.3`, which admits the `0.2.1` line, and it
+is pinned deliberately: the build ships in the repository and no script runs at
+install time, so the commit a spec resolves to *is* the code a consumer runs —
+an unpinned `github:` spec silently re-points at every later push, including the
+one that changes this advisory. `npm install` on its own also never attaches the
+plugin to a profile — `dsh plugin add` is what writes the row that makes it load.
 
 That is the whole install: the build ships in the repository, so there is nothing
 to compile and no configuration to edit. Earlier versions built in `prepare`,
